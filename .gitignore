@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+dist/
+build/
+.env
+.venv/
+venv/
+data/sales.csv
+data/sales_analytics.db

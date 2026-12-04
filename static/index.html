@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sales Data Analyzer — Executive BI & 3D Revenue Matrix</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Deep Forest Executive Banner -->
+  <header class="exec-banner">
+    <div class="exec-inner">
+      <div class="exec-title">
+        <span class="exec-kicker">SQLITE + PANDAS BUSINESS INTELLIGENCE</span>
+        <h1>Sales Data Analyzer</h1>
+      </div>
+      <div class="exec-filters">
+        <select id="yearFilter"><option value="">All Years (2023–2025)</option></select>
+        <select id="regionFilter"><option value="">All Regions</option></select>
+        <select id="segmentFilter"><option value="">All Segments</option></select>
+        <button id="resetBtn" class="btn-copper">Reset</button>
+      </div>
+    </div>
+
+    <!-- Embedded KPI Strip -->
+    <div class="kpi-strip">
+      <div class="kpi-item"><span>Orders</span><strong id="kpiOrders">—</strong></div>
+      <div class="kpi-item"><span>Total Revenue</span><strong id="kpiRev">—</strong></div>
+      <div class="kpi-item"><span>Net Profit</span><strong id="kpiProf">—</strong></div>
+      <div class="kpi-item"><span>Profit Margin</span><strong id="kpiMargin">—</strong></div>
+      <div class="kpi-item"><span>Avg Order Value</span><strong id="kpiAov">—</strong></div>
+      <div class="kpi-item"><span>Top Category</span><strong id="kpiTopCat">—</strong></div>
+    </div>
+  </header>
+
+  <main class="masonry-wrap">
+    <!-- Row 1: 3D Revenue Matrix (Left) + Monthly Trend (Right) -->
+    <section class="row-top">
+      <div class="bi-card dark-stage">
+        <div class="stage-head">
+          <div>
+            <strong>3D Revenue &amp; Margin Matrix</strong>
+            <small>Region × Category revenue towers colored by profit margin</small>
+          </div>
+          <button id="btnSpin" class="btn-spin active">Auto-Orbit</button>
+        </div>
+        <div class="canvas-wrap">
+          <div id="sales3dCanvas"></div>
+          <div id="cellTooltip" class="cell-tooltip hidden"></div>
+          <div class="matrix-legend">
+            <span><i class="dot dot-hi"></i> Margin &ge; 25%</span>
+            <span><i class="dot dot-mid"></i> 15–25%</span>
+            <span><i class="dot dot-low"></i> &lt; 15%</span>
+          </div>
+        </div>
+        <div id="cellInspector" class="cell-inspector">Click any 3D revenue tower to inspect region &amp; category margin.</div>
+      </div>
+
+      <div class="bi-card">
+        <div class="card-head">
+          <div><h3>Monthly Revenue &amp; Profit</h3><p>Time-series performance</p></div>
+          <span class="pill-forest">Trend</span>
+        </div>
+        <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Row 2: Segment Mix + Interactive SQL Explorer -->
+    <section class="row-bottom">
+      <div class="bi-card">
+        <div class="card-head">
+          <div><h3>Customer Segment Mix</h3><p>Revenue vs Profit ($K)</p></div>
+          <span class="pill-copper">Segments</span>
+        </div>
+        <div class="chart-box"><canvas id="segmentChart"></canvas></div>
+      </div>
+
+      <div class="bi-card">
+        <div class="card-head">
+          <div><h3>SQLite Query Workbench</h3><p>Live read-only <code>SELECT</code> queries on <code>orders</code></p></div>
+          <div class="sql-presets">
+            <button class="btn-preset" data-sql="SELECT category, COUNT(*) AS orders, ROUND(SUM(revenue), 0) AS revenue, ROUND(AVG(margin_pct), 1) AS avg_margin FROM orders GROUP BY category ORDER BY revenue DESC">By Category</button>
+            <button class="btn-preset" data-sql="SELECT region, segment, ROUND(SUM(revenue), 0) AS revenue, ROUND(SUM(profit), 0) AS profit FROM orders GROUP BY region, segment ORDER BY revenue DESC LIMIT 10">Region × Segment</button>
+            <button class="btn-preset" data-sql="SELECT discount_pct, COUNT(*) AS orders, ROUND(AVG(margin_pct), 1) AS avg_margin FROM orders GROUP BY discount_pct ORDER BY discount_pct">Discount Impact</button>
+          </div>
+        </div>
+        <div class="sql-bar">
+          <textarea id="sqlInput" rows="2" spellcheck="false">SELECT category, COUNT(*) AS orders, ROUND(SUM(revenue), 0) AS revenue, ROUND(AVG(margin_pct), 1) AS avg_margin FROM orders GROUP BY category ORDER BY revenue DESC</textarea>
+          <button id="runSqlBtn" class="btn-forest">Run SQL</button>
+        </div>
+        <div id="sqlErr" class="sql-err hidden"></div>
+        <div class="table-wrap">
+          <table>
+            <thead id="sqlHead"></thead>
+            <tbody id="sqlBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
