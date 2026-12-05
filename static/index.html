@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sales Data Analyzer — Executive BI & 3D Revenue Matrix</title>
+  <title>Sales Data Analyzer — Interactive Sales &amp; Profit Guide</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -18,98 +18,426 @@
     }
   </script>
 </head>
-<body>
-  <!-- Deep Forest Executive Banner -->
-  <header class="exec-banner">
-    <div class="exec-inner">
-      <div class="exec-title">
-        <span class="exec-kicker">SQLITE + PANDAS BUSINESS INTELLIGENCE</span>
-        <h1>Sales Data Analyzer</h1>
-      </div>
-      <div class="exec-filters">
-        <select id="yearFilter"><option value="">All Years (2023–2025)</option></select>
-        <select id="regionFilter"><option value="">All Regions</option></select>
-        <select id="segmentFilter"><option value="">All Segments</option></select>
-        <button id="resetBtn" class="btn-copper">Reset</button>
-      </div>
-    </div>
+<body id="top">
+  <a href="#main-content" class="skip-link">Skip to dashboard</a>
 
-    <!-- Embedded KPI Strip -->
-    <div class="kpi-strip">
-      <div class="kpi-item"><span>Orders</span><strong id="kpiOrders">—</strong></div>
-      <div class="kpi-item"><span>Total Revenue</span><strong id="kpiRev">—</strong></div>
-      <div class="kpi-item"><span>Net Profit</span><strong id="kpiProf">—</strong></div>
-      <div class="kpi-item"><span>Profit Margin</span><strong id="kpiMargin">—</strong></div>
-      <div class="kpi-item"><span>Avg Order Value</span><strong id="kpiAov">—</strong></div>
-      <div class="kpi-item"><span>Top Category</span><strong id="kpiTopCat">—</strong></div>
+  <!-- Sticky Wayfinding Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" aria-label="Sales Data Analyzer home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="2" y="10" width="4" height="8" rx="1" fill="currentColor" opacity="0.65" />
+            <rect x="8" y="6" width="4" height="12" rx="1" fill="currentColor" opacity="0.85" />
+            <rect x="14" y="2" width="4" height="16" rx="1" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-text">Sales Data Analyzer</span>
+      </a>
+
+      <button
+        id="navToggleBtn"
+        class="btn btn-ghost nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+        aria-label="Toggle navigation menu"
+      >
+        Menu
+      </button>
+
+      <nav id="primaryNav" class="primary-nav" aria-label="Dashboard steps">
+        <a href="#step-filter" class="nav-link"><span class="nav-num">1</span> Filter</a>
+        <a href="#step-kpis" class="nav-link"><span class="nav-num">2</span> Key Numbers</a>
+        <a href="#step-visuals" class="nav-link"><span class="nav-num">3</span> Charts &amp; 3D</a>
+        <a href="#step-questions" class="nav-link"><span class="nav-num">4</span> Ask Questions</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="headerResetBtn" class="btn btn-secondary" type="button">Reset All</button>
+      </div>
     </div>
   </header>
 
-  <main class="masonry-wrap">
-    <!-- Row 1: 3D Revenue Matrix (Left) + Monthly Trend (Right) -->
-    <section class="row-top">
-      <div class="bi-card dark-stage">
-        <div class="stage-head">
-          <div>
-            <strong>3D Revenue &amp; Margin Matrix</strong>
-            <small>Region × Category revenue towers colored by profit margin</small>
-          </div>
-          <button id="btnSpin" class="btn-spin active">Auto-Orbit</button>
+  <!-- Compact Intro Hero -->
+  <section id="intro" class="hero-intro" aria-labelledby="heroTitle">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">Interactive Sales &amp; Profit Guide</p>
+        <h1 id="heroTitle">Understand Your Sales at a Glance</h1>
+        <p class="hero-subtitle">
+          See what sells best, where profits come from, and ask plain-English questions about 1,500 orders (2023–2025) — no coding required.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#step-filter" class="btn btn-primary">Start Exploring &darr;</a>
+          <ul class="trust-chips" aria-label="Dataset overview">
+            <li class="trust-chip" id="heroOrderCount">1,500 Orders</li>
+            <li class="trust-chip">4 Regions</li>
+            <li class="trust-chip">5 Categories</li>
+            <li class="trust-chip">2023–2025</li>
+          </ul>
         </div>
-        <div class="canvas-wrap">
-          <div id="sales3dCanvas"></div>
-          <div id="cellTooltip" class="cell-tooltip hidden"></div>
-          <div class="matrix-legend">
-            <span><i class="dot dot-hi"></i> Margin &ge; 25%</span>
-            <span><i class="dot dot-mid"></i> 15–25%</span>
-            <span><i class="dot dot-low"></i> &lt; 15%</span>
-          </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main 4-Step Guided Dashboard -->
+  <main id="main-content" class="container dashboard-shell" tabindex="-1">
+    <div id="liveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <div id="dashboardError" class="alert-banner hidden" role="alert">
+      <span id="dashboardErrorText">Unable to load sales data. Please check your connection and try again.</span>
+      <button id="retryLoadBtn" class="btn btn-secondary" type="button">Retry</button>
+    </div>
+
+    <!-- STEP 1: Guided Filter Bar -->
+    <section id="step-filter" class="step-section filter-bar-wrap" aria-labelledby="step1Title">
+      <div class="step-header">
+        <div>
+          <span class="step-badge">Step 1</span>
+          <h2 id="step1Title">Pick what you want to look at</h2>
         </div>
-        <div id="cellInspector" class="cell-inspector">Click any 3D revenue tower to inspect region &amp; category margin.</div>
+        <p class="step-helper">
+          Leave on &ldquo;All&rdquo; for the big picture, or choose a year, region, or customer type — everything updates automatically.
+        </p>
       </div>
 
-      <div class="bi-card">
-        <div class="card-head">
-          <div><h3>Monthly Revenue &amp; Profit</h3><p>Time-series performance</p></div>
-          <span class="pill-forest">Trend</span>
+      <div class="card filter-card">
+        <div class="filter-grid">
+          <div class="field-group">
+            <label for="yearFilter">Time Period</label>
+            <select id="yearFilter">
+              <option value="">All Years (2023–2025)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="regionFilter">Region</label>
+            <select id="regionFilter">
+              <option value="">All Regions</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="segmentFilter">Customer Type</label>
+            <select id="segmentFilter">
+              <option value="">All Customer Types</option>
+            </select>
+          </div>
+
+          <div class="field-actions">
+            <button id="resetBtn" class="btn btn-secondary" type="button">Show Everything</button>
+          </div>
         </div>
-        <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+
+        <div id="activeFiltersRow" class="active-filters-row hidden" aria-label="Active filters">
+          <span class="active-filters-label">Currently showing:</span>
+          <div id="activeFilters" class="active-filters-list"></div>
+        </div>
       </div>
     </section>
 
-    <!-- Row 2: Segment Mix + Interactive SQL Explorer -->
-    <section class="row-bottom">
-      <div class="bi-card">
-        <div class="card-head">
-          <div><h3>Customer Segment Mix</h3><p>Revenue vs Profit ($K)</p></div>
-          <span class="pill-copper">Segments</span>
+    <!-- STEP 2: Headline Numbers (6 Real KPIs) -->
+    <section id="step-kpis" class="step-section" aria-labelledby="step2Title">
+      <div class="step-header">
+        <div>
+          <span class="step-badge">Step 2</span>
+          <h2 id="step2Title">The Headline Numbers</h2>
         </div>
-        <div class="chart-box"><canvas id="segmentChart"></canvas></div>
+        <p class="step-helper">A quick health check for your selected slice ($1K = $1,000).</p>
       </div>
 
-      <div class="bi-card">
-        <div class="card-head">
-          <div><h3>SQLite Query Workbench</h3><p>Live read-only <code>SELECT</code> queries on <code>orders</code></p></div>
-          <div class="sql-presets">
-            <button class="btn-preset" data-sql="SELECT category, COUNT(*) AS orders, ROUND(SUM(revenue), 0) AS revenue, ROUND(AVG(margin_pct), 1) AS avg_margin FROM orders GROUP BY category ORDER BY revenue DESC">By Category</button>
-            <button class="btn-preset" data-sql="SELECT region, segment, ROUND(SUM(revenue), 0) AS revenue, ROUND(SUM(profit), 0) AS profit FROM orders GROUP BY region, segment ORDER BY revenue DESC LIMIT 10">Region × Segment</button>
-            <button class="btn-preset" data-sql="SELECT discount_pct, COUNT(*) AS orders, ROUND(AVG(margin_pct), 1) AS avg_margin FROM orders GROUP BY discount_pct ORDER BY discount_pct">Discount Impact</button>
+      <div class="kpi-grid">
+        <article class="card kpi-card kpi-card--accent-blue">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Sales</span>
+            <span class="badge badge-blue">Revenue</span>
+          </div>
+          <strong id="kpiRev" class="kpi-value">&mdash;</strong>
+          <p class="kpi-hint">Total money brought in</p>
+        </article>
+
+        <article class="card kpi-card kpi-card--accent-emerald">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Profit</span>
+            <span class="badge badge-emerald">Net</span>
+          </div>
+          <strong id="kpiProf" class="kpi-value">&mdash;</strong>
+          <p class="kpi-hint">Money kept after costs</p>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Profit Margin</span>
+            <span id="kpiMarginBadge" class="badge badge-neutral">Health</span>
+          </div>
+          <strong id="kpiMargin" class="kpi-value">&mdash;</strong>
+          <p class="kpi-hint">Share of each $1 kept as profit</p>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Orders</span>
+            <span class="badge badge-neutral">Volume</span>
+          </div>
+          <strong id="kpiOrders" class="kpi-value">&mdash;</strong>
+          <p class="kpi-hint">Number of purchases made</p>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Avg Order Size</span>
+            <span class="badge badge-neutral">Per Order</span>
+          </div>
+          <strong id="kpiAov" class="kpi-value">&mdash;</strong>
+          <p class="kpi-hint">Typical spend per purchase</p>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">#1 Product Category</span>
+            <span class="badge badge-emerald">Leader</span>
+          </div>
+          <strong id="kpiTopCat" class="kpi-value kpi-value--text">&mdash;</strong>
+          <p class="kpi-hint">Brings in the most sales</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- STEP 3: Visual Exploration -->
+    <section id="step-visuals" class="step-section" aria-labelledby="step3Title">
+      <div class="step-header">
+        <div>
+          <span class="step-badge">Step 3</span>
+          <h2 id="step3Title">Spot Patterns Visually</h2>
+        </div>
+        <p class="step-helper">Compare monthly trends, customer groups, and regional product performance.</p>
+      </div>
+
+      <!-- Row 1: 2D Trends + Customer Segments (easiest to read first) -->
+      <div class="bento-two-col">
+        <article class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Sales &amp; Profit Over Time</h3>
+              <p class="card-subtitle">
+                Are sales growing or dropping month by month? Solid blue shows Sales; dashed green shows Profit.
+              </p>
+            </div>
+            <span class="badge badge-blue">Monthly Trend</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="monthlyChart" role="img" aria-label="Line chart of monthly sales revenue and net profit over time"></canvas>
+          </div>
+        </article>
+
+        <article class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Who Buys From Us?</h3>
+              <p class="card-subtitle">
+                Compares <strong>Consumer</strong> (everyday shoppers), <strong>Corporate</strong> (mid-size businesses), and <strong>Enterprise</strong> (large contracts).
+              </p>
+            </div>
+            <div class="card-badges">
+              <span id="segmentFilterNotice" class="badge badge-amber hidden">Comparing all customer types</span>
+              <span class="badge badge-emerald">Customer Types</span>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="segmentChart" role="img" aria-label="Grouped bar chart comparing sales revenue and profit by customer segment"></canvas>
+          </div>
+        </article>
+      </div>
+
+      <!-- Row 2: 3D Sales & Profit Map with Recessed Instrument Framing & Table Fallback -->
+      <article class="card card--stage">
+        <div class="card-head stage-card-head">
+          <div>
+            <h3>Sales &amp; Profit Map (3D &amp; Table)</h3>
+            <p class="card-subtitle">
+              Each tower is one <strong>Region + Product Category</strong>. <strong>Taller = more sales.</strong> <strong>Color = profit health.</strong>
+            </p>
+          </div>
+
+          <div class="stage-head-controls">
+            <span id="matrixFilterNotice" class="badge badge-amber hidden"></span>
+            <div class="segmented-control" role="group" aria-label="Matrix display mode">
+              <button id="btnView3D" class="btn btn-segment is-active" type="button" aria-pressed="true">3D View</button>
+              <button id="btnViewTable" class="btn btn-segment" type="button" aria-pressed="false">Table View</button>
+            </div>
           </div>
         </div>
-        <div class="sql-bar">
-          <textarea id="sqlInput" rows="2" spellcheck="false">SELECT category, COUNT(*) AS orders, ROUND(SUM(revenue), 0) AS revenue, ROUND(AVG(margin_pct), 1) AS avg_margin FROM orders GROUP BY category ORDER BY revenue DESC</textarea>
-          <button id="runSqlBtn" class="btn-forest">Run SQL</button>
+
+        <!-- 3D Interactive Mode -->
+        <div id="matrix3dPanel">
+          <div class="stage-toolbar">
+            <p class="interaction-cue">
+              Drag to spin &middot; Scroll to zoom &middot; Tap any tower to see exact numbers below
+            </p>
+            <div class="stage-btn-group" role="group" aria-label="3D view controls">
+              <button id="btnSpin" class="btn btn-secondary btn-sm is-active" type="button" aria-pressed="true">Pause Spin</button>
+              <button id="btnResetView" class="btn btn-secondary btn-sm" type="button">Reset View</button>
+              <button id="btnZoomIn" class="btn btn-secondary btn-sm" type="button" aria-label="Zoom in 3D map">Zoom +</button>
+              <button id="btnZoomOut" class="btn btn-secondary btn-sm" type="button" aria-label="Zoom out 3D map">Zoom &minus;</button>
+              <button id="btnPrevTower" class="btn btn-secondary btn-sm" type="button" aria-label="Inspect previous tower">&larr; Prev</button>
+              <button id="btnNextTower" class="btn btn-secondary btn-sm" type="button" aria-label="Inspect next tower">Next &rarr;</button>
+            </div>
+          </div>
+
+          <div class="stage-viewport">
+            <div
+              id="sales3dCanvas"
+              tabindex="0"
+              role="application"
+              aria-roledescription="interactive 3D sales and profit map"
+              aria-label="3D sales and profit matrix by region and product category. Use arrow keys or the Prev and Next buttons to inspect towers, or switch to Table View for full numbers."
+            ></div>
+            <div id="cellTooltip" class="cell-tooltip hidden" role="status"></div>
+          </div>
+
+          <div class="stage-legend-bar" aria-label="Profit health color key">
+            <span class="legend-title">Profit Health:</span>
+            <span class="legend-item"><i class="dot dot-hi" aria-hidden="true"></i> Strong (25%+)</span>
+            <span class="legend-item"><i class="dot dot-mid" aria-hidden="true"></i> Steady (15–25%)</span>
+            <span class="legend-item"><i class="dot dot-low" aria-hidden="true"></i> Low (&lt;15%)</span>
+          </div>
         </div>
-        <div id="sqlErr" class="sql-err hidden"></div>
-        <div class="table-wrap">
+
+        <!-- Accessible 2D Table Fallback -->
+        <div id="matrixTablePanel" class="hidden">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Region and product category sales table">
+            <table>
+              <caption class="sr-only">Sales, profit, margin health, and orders by region and product category</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Region</th>
+                  <th scope="col">Product Category</th>
+                  <th scope="col">Orders</th>
+                  <th scope="col">Sales ($K)</th>
+                  <th scope="col">Profit ($K)</th>
+                  <th scope="col">Margin</th>
+                  <th scope="col">Health</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="matrixTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="cellInspector" class="cell-inspector" aria-live="polite">
+          <span id="cellInspectorText">Click any tower above (or switch to Table View) to inspect its orders, sales, and profit.</span>
+          <button id="inspectFilterBtn" class="btn btn-secondary btn-sm hidden" type="button"></button>
+        </div>
+      </article>
+    </section>
+
+    <!-- STEP 4: Ask Questions / SQLite Workbench -->
+    <section id="step-questions" class="step-section" aria-labelledby="step4Title">
+      <div class="step-header">
+        <div>
+          <span class="step-badge">Step 4</span>
+          <h2 id="step4Title">Ask a Specific Question</h2>
+        </div>
+        <p class="step-helper">Click any plain-English question below to get an instant answer table &mdash; no coding required.</p>
+      </div>
+
+      <article class="card sql-card">
+        <div class="preset-section">
+          <span class="preset-label">Popular Questions:</span>
+          <div class="sql-presets" role="group" aria-label="Popular sales questions">
+            <button
+              class="btn btn-preset is-active"
+              type="button"
+              data-sql='SELECT category AS "Product Category", COUNT(*) AS "Orders", ROUND(SUM(revenue), 0) AS "Total Sales ($)", ROUND(SUM(profit), 0) AS "Total Profit ($)", ROUND(AVG(margin_pct), 1) AS "Avg Margin %" FROM orders GROUP BY category ORDER BY SUM(revenue) DESC'
+            >
+              Which category makes the most money?
+            </button>
+            <button
+              class="btn btn-preset"
+              type="button"
+              data-sql='SELECT region AS "Region", segment AS "Customer Type", ROUND(SUM(revenue), 0) AS "Total Sales ($)", ROUND(SUM(profit), 0) AS "Total Profit ($)" FROM orders GROUP BY region, segment ORDER BY SUM(revenue) DESC LIMIT 10'
+            >
+              Best region &amp; customer type combos
+            </button>
+            <button
+              class="btn btn-preset"
+              type="button"
+              data-sql='SELECT discount_pct AS "Discount %", COUNT(*) AS "Orders", ROUND(AVG(margin_pct), 1) AS "Avg Margin %", ROUND(SUM(profit), 0) AS "Total Profit ($)" FROM orders GROUP BY discount_pct ORDER BY discount_pct'
+            >
+              Do discounts hurt our profits?
+            </button>
+            <button
+              class="btn btn-preset"
+              type="button"
+              data-sql='SELECT year AS "Year", COUNT(*) AS "Orders", ROUND(SUM(revenue), 0) AS "Total Sales ($)", ROUND(SUM(profit), 0) AS "Total Profit ($)", ROUND(AVG(margin_pct), 1) AS "Avg Margin %" FROM orders GROUP BY year ORDER BY year'
+            >
+              Year-by-year growth (2023–2025)
+            </button>
+          </div>
+        </div>
+
+        <!-- Progressive Disclosure: Advanced SQL Editor -->
+        <details id="sqlAdvancedDetails" class="sql-advanced">
+          <summary class="sql-advanced-summary">Show / Edit SQL Code (Advanced)</summary>
+          <div class="sql-advanced-body">
+            <div class="schema-bar" aria-label="Available columns in orders table">
+              <span class="schema-label">Table <code>orders</code> columns (click to insert):</span>
+              <div id="schemaChips" class="schema-chips"></div>
+            </div>
+
+            <label for="sqlInput" class="sql-input-label">SQLite Query (read-only <code>SELECT</code> or <code>WITH</code>)</label>
+            <div class="sql-bar">
+              <textarea id="sqlInput" rows="3" spellcheck="false">SELECT category AS "Product Category", COUNT(*) AS "Orders", ROUND(SUM(revenue), 0) AS "Total Sales ($)", ROUND(SUM(profit), 0) AS "Total Profit ($)", ROUND(AVG(margin_pct), 1) AS "Avg Margin %" FROM orders GROUP BY category ORDER BY SUM(revenue) DESC</textarea>
+              <div class="sql-bar-actions">
+                <button id="runSqlBtn" class="btn btn-primary" type="button">Run SQL</button>
+                <span class="shortcut-hint">Ctrl + Enter</span>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="results-toolbar">
+          <span id="sqlStatus" class="results-status" aria-live="polite">Loading answer&hellip;</span>
+          <button id="exportCsvBtn" class="btn btn-secondary btn-sm" type="button" disabled>Export CSV</button>
+        </div>
+
+        <div id="sqlErr" class="sql-err hidden" role="alert">
+          <p id="sqlErrMsg"></p>
+          <p class="sql-err-tip">Tip: Only read-only <code>SELECT</code> or <code>WITH</code> queries against table <code>orders</code> are allowed. Try one of these working examples:</p>
+          <div class="sql-err-recovery">
+            <button id="recoverCatBtn" class="btn btn-secondary btn-sm" type="button">Top Categories</button>
+            <button id="recoverRegBtn" class="btn btn-secondary btn-sm" type="button">Sales by Region</button>
+          </div>
+        </div>
+
+        <div id="sqlEmpty" class="empty-state hidden">
+          No rows matched this question. Try clicking one of the Popular Questions above.
+        </div>
+
+        <div id="sqlTableWrap" class="table-wrap" tabindex="0" role="region" aria-label="Question answer table">
           <table>
             <thead id="sqlHead"></thead>
             <tbody id="sqlBody"></tbody>
           </table>
         </div>
-      </div>
+      </article>
     </section>
   </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-meta">
+        <strong>Sales Data Analyzer</strong> &middot; Covers 1,500 sample retail &amp; B2B orders (2023–2025) &middot; Built with FastAPI, SQLite, Chart.js &amp; Three.js
+      </p>
+      <div class="footer-links">
+        <a href="#top" class="footer-link">Back to Top &uarr;</a>
+        <button id="footerResetBtn" class="btn btn-ghost btn-sm" type="button">Reset Filters</button>
+      </div>
+    </div>
+  </footer>
 
   <script type="module" src="/static/app.js"></script>
 </body>
