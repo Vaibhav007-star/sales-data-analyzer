@@ -66,15 +66,15 @@
         <p class="hero-eyebrow">Interactive Sales &amp; Profit Guide</p>
         <h1 id="heroTitle">Understand Your Sales at a Glance</h1>
         <p class="hero-subtitle">
-          See what sells best, where profits come from, and ask plain-English questions about 1,500 orders (2023–2025) — no coding required.
+          See what sells best, where profits come from, and ask plain-English questions about 9,994 real Kaggle MNC Superstore orders (2015–2018) — no coding required.
         </p>
         <div class="hero-cta-row">
           <a href="#step-filter" class="btn btn-primary">Start Exploring &darr;</a>
           <ul class="trust-chips" aria-label="Dataset overview">
-            <li class="trust-chip" id="heroOrderCount">1,500 Orders</li>
-            <li class="trust-chip">4 Regions</li>
-            <li class="trust-chip">5 Categories</li>
-            <li class="trust-chip">2023–2025</li>
+            <li class="trust-chip" id="heroOrderCount">9,994 Orders</li>
+            <li class="trust-chip">4 US Regions</li>
+            <li class="trust-chip">3 Categories</li>
+            <li class="trust-chip">Kaggle Superstore (2015–2018)</li>
           </ul>
         </div>
       </div>
@@ -107,7 +107,7 @@
           <div class="field-group">
             <label for="yearFilter">Time Period</label>
             <select id="yearFilter">
-              <option value="">All Years (2023–2025)</option>
+              <option value="">All Years (2015–2018)</option>
             </select>
           </div>
 
@@ -236,7 +236,7 @@
             <div>
               <h3>Who Buys From Us?</h3>
               <p class="card-subtitle">
-                Compares <strong>Consumer</strong> (everyday shoppers), <strong>Corporate</strong> (mid-size businesses), and <strong>Enterprise</strong> (large contracts).
+                Compares <strong>Consumer</strong> (everyday shoppers), <strong>Corporate</strong> (mid-size businesses), and <strong>Home Office</strong> (remote &amp; small-office buyers).
               </p>
             </div>
             <div class="card-badges">
@@ -373,7 +373,7 @@
               type="button"
               data-sql='SELECT year AS "Year", COUNT(*) AS "Orders", ROUND(SUM(revenue), 0) AS "Total Sales ($)", ROUND(SUM(profit), 0) AS "Total Profit ($)", ROUND(AVG(margin_pct), 1) AS "Avg Margin %" FROM orders GROUP BY year ORDER BY year'
             >
-              Year-by-year growth (2023–2025)
+              Year-by-year growth (2015–2018)
             </button>
           </div>
         </div>
@@ -430,7 +430,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p class="footer-meta">
-        <strong>Sales Data Analyzer</strong> &middot; Covers 1,500 sample retail &amp; B2B orders (2023–2025) &middot; Built with FastAPI, SQLite, Chart.js &amp; Three.js
+        <strong>Sales Data Analyzer</strong> &middot; Covers 9,994 real Kaggle MNC Superstore orders (2015–2018) &middot; Built with FastAPI, SQLite, Chart.js &amp; Three.js
       </p>
       <div class="footer-links">
         <a href="#top" class="footer-link">Back to Top &uarr;</a>

@@ -19,17 +19,17 @@ def ensure_db():
 def test_sqlite_orders():
     with sqlite3.connect(DB_PATH) as conn:
         cnt = conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
-    assert cnt == 1500
+    assert cnt == 9994
 
 
 def test_bi_aggregations():
     kpis = get_kpis()
-    assert kpis["orders"] == 1500
+    assert kpis["orders"] == 9994
     assert kpis["revenue_k"] > 0
 
     cells = get_3d_matrix()
-    assert len(cells) == 20
-    assert len(get_monthly_trend()) == 36
+    assert len(cells) == 12
+    assert len(get_monthly_trend()) == 48
     assert len(get_segment_breakdown()) == 3
 
 
@@ -41,9 +41,9 @@ def test_sql_guardrails_and_api():
     assert client.get("/").status_code == 200
     assert client.get("/api/health").json() == {"status": "ok"}
     assert client.get("/api/filters").status_code == 200
-    assert client.get("/api/kpis?region=North").status_code == 200
+    assert client.get("/api/kpis?region=West").status_code == 200
     assert client.get("/api/monthly").status_code == 200
     assert client.get("/api/matrix-3d").status_code == 200
     assert client.get("/api/segments").status_code == 200
-    assert client.post("/api/sql", json={"query": "SELECT COUNT(*) AS n FROM orders"}).json()["rows"][0]["n"] == 1500
+    assert client.post("/api/sql", json={"query": "SELECT COUNT(*) AS n FROM orders"}).json()["rows"][0]["n"] == 9994
     assert client.post("/api/sql", json={"query": "DELETE FROM orders"}).status_code == 400

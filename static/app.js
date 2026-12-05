@@ -8,6 +8,7 @@ const ORDER_COLUMNS = [
   "region",
   "segment",
   "category",
+  "sub_category",
   "quantity",
   "discount_pct",
   "revenue",

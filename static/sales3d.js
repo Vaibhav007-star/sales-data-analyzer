@@ -1,9 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-const REGIONS = ["North", "South", "East", "West"];
-const CATEGORIES = ["Cloud & SaaS", "Electronics", "Office Tech", "Furniture", "Accessories"];
-const DEFAULT_CAMERA_POS = new THREE.Vector3(28, 24, 34);
+const DEFAULT_CAMERA_POS = new THREE.Vector3(24, 22, 30);
 const DEFAULT_TARGET = new THREE.Vector3(0, 2, 0);
 
 function makeTextSprite(text, color = "#cbd5e1") {
@@ -62,6 +60,9 @@ export class SalesMatrix3D {
     this.barsGroup = new THREE.Group();
     this.scene.add(this.barsGroup);
 
+    this.labelsGroup = new THREE.Group();
+    this.scene.add(this.labelsGroup);
+
     this.pickableMeshes = [];
     this.selectedIndex = -1;
     this.raycaster = new THREE.Raycaster();
@@ -76,22 +77,31 @@ export class SalesMatrix3D {
     const grid = new THREE.GridHelper(32, 8, 0x334155, 0x1e293b);
     this.scene.add(grid);
 
-    this._addAxisLabels();
     this._bindEvents();
     this._observeResize();
     this._animate();
   }
 
-  _addAxisLabels() {
-    CATEGORIES.forEach((cat, cIdx) => {
+  _updateAxisLabels(regions, categories) {
+    while (this.labelsGroup.children.length > 0) {
+      const s = this.labelsGroup.children[0];
+      this.labelsGroup.remove(s);
+      if (s.material?.map) s.material.map.dispose();
+      if (s.material) s.material.dispose();
+    }
+
+    const catOffset = ((categories.length - 1) * 5.5) / 2;
+    const regOffset = ((regions.length - 1) * 5.0) / 2;
+
+    categories.forEach((cat, cIdx) => {
       const sprite = makeTextSprite(cat, "#94a3b8");
-      sprite.position.set(-10 + cIdx * 5, 0.4, 12.2);
-      this.scene.add(sprite);
+      sprite.position.set(-catOffset + cIdx * 5.5, 0.4, regOffset + 4.5);
+      this.labelsGroup.add(sprite);
     });
-    REGIONS.forEach((reg, rIdx) => {
+    regions.forEach((reg, rIdx) => {
       const sprite = makeTextSprite(reg, "#cbd5e1");
-      sprite.position.set(-15.5, 0.4, -7.5 + rIdx * 5);
-      this.scene.add(sprite);
+      sprite.position.set(-catOffset - 5.2, 0.4, -regOffset + rIdx * 5.0);
+      this.labelsGroup.add(sprite);
     });
   }
 
@@ -105,13 +115,19 @@ export class SalesMatrix3D {
     this.pickableMeshes = [];
     this.selectedIndex = -1;
 
+    const regions = [...new Set(cells.map((c) => c.region))].sort();
+    const categories = [...new Set(cells.map((c) => c.category))].sort();
+    this._updateAxisLabels(regions, categories);
+
+    const catOffset = ((categories.length - 1) * 5.5) / 2;
+    const regOffset = ((regions.length - 1) * 5.0) / 2;
     const maxRev = Math.max(1, ...cells.map((c) => c.revenue));
 
     cells.forEach((cell) => {
-      const rIdx = Math.max(0, REGIONS.indexOf(cell.region));
-      const cIdx = Math.max(0, CATEGORIES.indexOf(cell.category));
-      const x = -10 + cIdx * 5;
-      const z = -7.5 + rIdx * 5;
+      const rIdx = Math.max(0, regions.indexOf(cell.region));
+      const cIdx = Math.max(0, categories.indexOf(cell.category));
+      const x = -catOffset + cIdx * 5.5;
+      const z = -regOffset + rIdx * 5.0;
       const height = 1.2 + (cell.revenue / maxRev) * 14.0;
 
       const color = cell.margin_pct >= 25 ? 0x14b8a6 : cell.margin_pct >= 15 ? 0x3b82f6 : 0xf59e0b;
