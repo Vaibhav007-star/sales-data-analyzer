@@ -230,7 +230,7 @@ async function loadChartsAndMatrix() {
   ]);
 
   const anim = motionQuery.matches ? false : { duration: 350 };
-  const fontFamily = "Inter, system-ui, sans-serif";
+  const family = "Inter, system-ui, sans-serif";
   const m = mRes.monthly;
 
   upsertChart("monthly", "monthlyChart", {

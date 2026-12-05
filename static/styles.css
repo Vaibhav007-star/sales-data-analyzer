@@ -217,7 +217,7 @@ body {
   font-weight: 700;
 }
 
-.nav-toggle {
+.btn.nav-toggle {
   display: none;
 }
 
@@ -1079,7 +1079,7 @@ tbody tr:hover {
   .bento-two-col {
     grid-template-columns: 1fr;
   }
-  .nav-toggle {
+  .btn.nav-toggle {
     display: inline-flex;
   }
   .primary-nav {
